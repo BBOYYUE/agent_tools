@@ -137,13 +137,15 @@ agent-tools init-package my-cli --title "我的工具" --description "本地工�
       <div class="compatibility">
         <div class="section-intro">
           <h2>客户端兼容性</h2>
-          <p>按官方文档核对本地技能目录。容器或云端会话需要能访问工作区和可执行文件。</p>
+          <p>核对各客户端的技能目录和本机实测结果。容器或云端会话需要能访问工作区和可执行文件。</p>
           <a class="detail-link" href="https://github.com/BBOYYUE/agent_tools/blob/main/docs/COMPATIBILITY.md">查看配置和验证步骤</a>
         </div>
         <dl class="client-list">
           <div><dt>Codex</dt><dd><code>~/.agents/skills</code>，默认路径匹配</dd></div>
           <div><dt>Claude Code</dt><dd><code>~/.claude/skills</code>，需加入同步配置</dd></div>
-          <div><dt>Kimi Code CLI</dt><dd><code>~/.agents/skills</code>，默认路径匹配，软链需在对应版本验证</dd></div>
+          <div><dt>Kimi Code CLI</dt><dd>0.34.0 实测发现技能并调用 CLI</dd></div>
+          <div><dt>Antigravity CLI</dt><dd>1.5.20 实测发现技能并调用 CLI</dd></div>
+          <div><dt>DeepSeek Harness</dt><dd>0.1.0-rc.7 技能加载器实测通过，会话调用待验证</dd></div>
         </dl>
       </div>
     </section>
