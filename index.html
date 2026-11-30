@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="Agent Tools 为 Coding Agent 管理技能、CLI 工具包和知识笔记。发一句话，就能安装、注册和自检。">
+  <title>Agent Tools · Coding Agent 的工具工作区</title>
+  <link rel="stylesheet" href="site.css">
+  <script src="site.js" defer></script>
+  <script type="module" src="starfield.js"></script>
+</head>
+<body id="top">
+  <div class="star-field" aria-hidden="true"></div>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="header">
+    <div class="shell topbar">
+      <a class="brand" href="#top"><span class="mark" aria-hidden="true">&gt;_</span>Agent Tools</a>
+      <div class="header-actions">
+        <a class="github" href="https://github.com/BBOYYUE/agent_tools" aria-label="在 GitHub 查看源代码">GitHub</a>
+        <a class="button header-install" href="#install">开始安装</a>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero">
+      <div class="shell hero-layout">
+        <div class="hero-copy">
+          <p class="micro"><span class="rule"></span> CODING AGENT 工作区</p>
+          <h1>Agent Tools</h1>
+          <p class="hero-line">让 Agent 用上你的<span>工具和知识</span></p>
+          <p class="lede">用一个工作区管理技能、CLI 工具包和知识笔记。通过统一契约校验资产，让 Coding Agent 自动发现并按需使用。</p>
+          <div class="actions">
+            <a class="button primary" href="#install">一句话安装</a>
+            <a class="button secondary" href="#workflow">查看工作流</a>
+          </div>
+          <p class="requirements">macOS / Linux <span>·</span> 需要 Git <span>·</span> 自动准备 Python</p>
+        </div>
+        <figure class="workspace card">
+          <figcaption class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>agent-tools / workspace</span></figcaption>
+          <div class="terminal-main">
+            <div class="terminal-command"><span>$</span> agent-tools list</div>
+            <div class="terminal-rule"></div>
+            <div class="tree-root"><span class="folder" aria-hidden="true"></span> workspace/</div>
+            <ul class="tree">
+              <li><span class="tree-path"><span class="folder" aria-hidden="true"></span> skills/</span><span>技能与规范</span></li>
+              <li><span class="tree-path"><span class="folder" aria-hidden="true"></span> packages/</span><span>可执行工具包</span></li>
+              <li><span class="tree-path"><span class="folder" aria-hidden="true"></span> knowledge/</span><span>知识笔记</span></li>
+            </ul>
+            <div class="terminal-rule last"></div>
+            <div class="terminal-command"><span>$</span> agent-tools validate</div>
+            <div class="terminal-result"><span aria-hidden="true">✓</span> <code>{ "ok": true, "errors": [] }</code></div>
+          </div>
+          <div class="terminal-foot">命令输出示例</div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="shell section assets" id="assets">
+      <div class="section-intro asset-intro">
+        <h2>工作区里<br class="wide-break">有什么？</h2>
+        <p>三类资产各有固定目录与文件契约。</p>
+      </div>
+      <div class="asset-grid">
+        <article class="card">
+          <p class="asset-path">skills/</p>
+          <h3>技能与规范</h3>
+          <p>把编码约定、架构决策和领域知识写成技能。Agent 根据 <code>SKILL.md</code> 的简介发现技能，匹配任务时读取正文。</p>
+        </article>
+        <article class="card">
+          <p class="asset-path">packages/</p>
+          <h3>CLI 工具包</h3>
+          <p>把 <code>toolpack.json</code>、使用说明和可执行入口放在同一个包内。Agent 通过 <code>--help</code> 获取当前参数和用法。</p>
+        </article>
+        <article class="card">
+          <p class="asset-path">knowledge/</p>
+          <h3>知识笔记</h3>
+          <p>用 Markdown 记录排障经验和业务知识。通过资产清单定位笔记，再按需读取或更新。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="workflow section" id="workflow">
+      <div class="shell workflow-layout">
+        <div class="section-intro workflow-intro">
+          <p class="micro"><span class="rule"></span> 日常工作流</p>
+          <h2>创建、校验、同步</h2>
+          <p>用脚手架生成资产，检查契约，再把技能和命令注册到本机。</p>
+        </div>
+        <div class="command-deck card">
+          <div class="steps" role="group" aria-label="选择工作流示例">
+            <button class="step" type="button" data-step="create" aria-pressed="true">创建资产</button>
+            <button class="step" type="button" data-step="validate" aria-pressed="false">校验契约</button>
+            <button class="step" type="button" data-step="sync" aria-pressed="false">同步注册</button>
+          </div>
+          <div class="sample" aria-live="polite">
+            <p class="sample-label" id="sample-title">创建技能和工具包</p>
+            <pre><code id="sample-code">agent-tools init-skill my-stack --description "团队开发规范"
+agent-tools init-package my-cli --title "我的工具" --description "本地工具"</code></pre>
+            <p id="sample-note">技能骨架写入 skills/，工具包骨架写入 packages/。知识笔记可以直接在 knowledge/ 下维护。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="install">
+      <div class="install card">
+        <div><h2>一句话安装</h2>
+        <p>把提示词发给你的 Coding Agent。它会准备工作区和运行环境，注册技能与 CLI，并报告自检结果。</p></div>
+        <div class="install-prompt">
+          <label for="prompt">发送给你的 Agent</label>
+          <textarea id="prompt" readonly rows="3" spellcheck="false">帮我安装 Agent Tools：https://raw.githubusercontent.com/BBOYYUE/agent_tools/main/docs/INSTALL.md</textarea>
+          <div class="install-actions">
+            <button class="button primary" id="copy" type="button" hidden>复制安装提示词</button>
+            <a class="button secondary" href="https://raw.githubusercontent.com/BBOYYUE/agent_tools/main/docs/INSTALL.md">阅读安装指南</a>
+          </div>
+          <p class="copy-status" id="copy-status" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <a class="brand" href="#top"><span class="mark" aria-hidden="true">&gt;_</span>Agent Tools</a>
+    <div><a href="https://github.com/BBOYYUE/agent_tools">GitHub 仓库</a><a href="https://github.com/BBOYYUE/agent_tools/blob/main/docs/CONTRACT.md">契约规范</a></div>
+  </footer>
+</body>
+</html>
