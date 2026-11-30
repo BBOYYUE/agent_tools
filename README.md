@@ -65,3 +65,7 @@ agent-tools init-package my-tool --title "工具名" --description "用途说明
 若当前会话的 `PATH` 未包含注册目录，可以使用 `bootstrap` 输出的 CLI 绝对路径。
 
 Agent 维护细则见 [AGENTS.md](AGENTS.md)，完整文件契约见 [docs/CONTRACT.md](docs/CONTRACT.md)。
+
+## 许可证
+
+本项目采用 [MIT 许可证](LICENSE)。
