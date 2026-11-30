@@ -31,3 +31,5 @@ sh agent_tools/install.sh
 ## 3. 确认当前会话可以使用
 
 检查 JSON 输出中的 `ok`、`skills`、`executable` 和 `verified_commands`。读取 `skills` 中已注册的 `SKILL.md`，从仓库之外用 `executable` 返回的绝对路径运行 `agent-tools list`，确认能看到当前工作区和 Skills、Packages、Knowledge 清单。向用户报告工作区、实际注册路径及自检结果。后续用这份技能管理工作区资产。
+
+客户端需要不同技能目录时，参照[兼容性说明](COMPATIBILITY.md)配置。安装后可用[工具复用演示](DEMO.md)走一遍完整流程。

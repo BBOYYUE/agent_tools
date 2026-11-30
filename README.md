@@ -1,6 +1,6 @@
 # Agent Tools
 
-轻量、零外部依赖的 AI Agent **技能（Skills）与独立 CLI 工具包（Packages）**契约及自动发现框架。
+用于管理 Coding Agent **技能、独立 CLI 工具包和知识笔记**的工作区契约和 CLI。框架使用 Python 标准库。
 
 ## 一句话交给 Agent 使用 / 维护
 
@@ -9,6 +9,8 @@
 > 帮我安装 Agent Tools：<https://raw.githubusercontent.com/BBOYYUE/agent_tools/main/docs/INSTALL.md>
 
 Agent 按[安装指南](docs/INSTALL.md)克隆或复用工作区，准备 Python 运行时并注册技能和 CLI。安装完成后，当前会话即可通过输出的路径读取技能和调用 CLI。支持 `~/.agents/skills` 的客户端也可以在启动时自动发现默认位置下的技能。
+
+[查看介绍页](https://bboyyue.github.io/agent_tools/) · [客户端兼容性](docs/COMPATIBILITY.md) · [首次创建、再次复用的演示](docs/DEMO.md)
 
 - **新增工具包**
 
@@ -32,7 +34,7 @@ Agent 按[安装指南](docs/INSTALL.md)克隆或复用工作区，准备 Python
    - 独立工具放 `packages/<id>/`（固定由 `toolpack.json` + `SKILL.md` + `bin/<command>` 三件套组成），不在缓存中暗中拼装影子文件。详见 [契约规范](docs/CONTRACT.md)。
 3. **自动发现 + 按需加载参数**：
    - `sync` 将 `skills/<id>` 与 `packages/<id>` 统一软链至共识目录 `~/.agents/skills/`，将 CLI 软链至 `~/.local/bin/`；
-   - Agent 启动仅加载 `SKILL.md` 顶部一句话摘要（L0），命中场景时读 `SKILL.md`（L1），调用前跑 `<command> --help` 实时确认精确参数（L2），闲置 0 Schema 开销。
+   - 支持技能发现的客户端可先读取 `SKILL.md` 的摘要（L0），命中场景时再读正文（L1）。调用 CLI 前运行 `<command> --help` 获取参数（L2）。
 4. **软链目录由用户做主**：默认只写 `~/.agents/skills` 与 `~/.local/bin`，可通过 `config` 命令按需扩展到其他客户端目录。
 
 ---
