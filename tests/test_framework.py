@@ -1,6 +1,11 @@
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
-from pathlib import Path
 
 from agent_tools.__main__ import main, scaffold_package, scaffold_skill
 from agent_tools.contract import validate_workspace
@@ -10,6 +15,69 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class FrameworkContractTests(unittest.TestCase):
+    def test_bootstrap_from_fresh_clone_and_manage_assets_through_registered_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            upstream = base / "upstream"
+            checkout = base / "checkout"
+            home = base / "home"
+            shutil.copytree(ROOT / "agent_tools", upstream / "agent_tools",
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            home.mkdir()
+            env = {**os.environ, "HOME": str(home), "AGENT_TOOLS_CONFIG": str(base / "unused-config.json")}
+
+            def run(*args, cwd=base, check=True):
+                return subprocess.run(args, cwd=cwd, env=env, capture_output=True,
+                                      text=True, timeout=30, check=check)
+
+            run("git", "init", "-b", "main", str(upstream))
+            run("git", "add", "agent_tools", cwd=upstream)
+            run("git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                "-c", "commit.gpgsign=false", "commit", "-m", "Framework", cwd=upstream)
+            run("git", "clone", str(upstream), str(checkout))
+            bootstrap = (sys.executable, "-B", "-m", "agent_tools", "bootstrap")
+            rejected = run(*bootstrap, cwd=checkout, check=False)
+            self.assertEqual(rejected.returncode, 2, rejected.stderr)
+            self.assertFalse((checkout / "packages").exists())
+            run("git", "switch", "-c", "codex/agent-tools-assets", cwd=checkout)
+
+            binary = home / ".local/bin/agent-tools"
+            binary.parent.mkdir(parents=True)
+            foreign = base / "foreign-command"
+            foreign.touch()
+            binary.symlink_to(foreign)
+            conflict = run(*bootstrap, cwd=checkout, check=False)
+            self.assertEqual(conflict.returncode, 2, conflict.stderr)
+            self.assertIn(str(binary), conflict.stderr)
+            self.assertEqual(binary.resolve(), foreign.resolve())
+            self.assertFalse((home / ".agents/skills/agent-tools").exists())
+            binary.unlink()
+
+            installed = json.loads(run(*bootstrap, cwd=checkout).stdout)
+            self.assertTrue(installed["ok"])
+            skill = home / ".agents/skills/agent-tools/SKILL.md"
+            self.assertEqual(Path(installed["skills"][0]), skill)
+            self.assertEqual(Path(installed["executable"]), binary)
+            self.assertTrue(skill.is_file())
+            self.assertFalse(json.loads(run(*bootstrap, cwd=checkout).stdout)["created"])
+
+            run(str(binary), "init-skill", "test-guide", "--description", "Development conventions")
+            run(str(binary), "init-package", "test-cli", "--title", "Test CLI", "--description", "Demo")
+            (checkout / "knowledge/notes.md").write_text(
+                '---\ntitle: Example\nbusiness_line: Example\ntech_stacks: []\n'
+                'summary: Example notes\nstatus: draft\n---\n\nExample content.\n',
+                encoding="utf-8",
+            )
+            self.assertTrue(json.loads(run(str(binary), "validate").stdout)["ok"])
+            run(str(binary), "sync")
+            inventory = json.loads(run(str(binary), "list").stdout)
+            self.assertEqual(inventory["skills"], ["test-guide"])
+            self.assertEqual(inventory["packages"], ["agent-tools", "test-cli"])
+            self.assertEqual(inventory["knowledge"], ["notes.md"])
+            self.assertTrue((home / ".agents/skills/test-guide/SKILL.md").is_file())
+            ping = run(str(home / ".local/bin/test-cli"), "ping")
+            self.assertTrue(json.loads(ping.stdout)["ok"])
+
     def test_current_workspace_passes_contract_validation(self):
         result = validate_workspace(ROOT)
         self.assertTrue(result["ok"], result["errors"])

@@ -1,111 +1,23 @@
-"""CLI entrypoint: python3 -m agent_tools <validate|sync|list|init-skill|init-package|config>."""
+"""Command-line entry point for Agent Tools."""
 import argparse
 import json
 from pathlib import Path
-import stat
 import sys
 
-from .contract import SLUG_RE, discover_assets, validate_workspace
+from .bootstrap import bootstrap_workspace
+from .contract import discover_assets, validate_workspace
+from .scaffold import scaffold_package, scaffold_skill
 from .sync import DEFAULT_CONFIG_PATH, resolve_targets, save_user_config, sync_workspace
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1]
 
 
-def scaffold_skill(root: Path, skill_id: str, description: str, business_lines: list[str], tech_stacks: list[str]):
-    if not SLUG_RE.match(skill_id):
-        raise ValueError(f"Invalid skill id '{skill_id}'; use lowercase letters, digits, and hyphens")
-    target = root / "skills" / skill_id
-    if target.exists() or (root / "packages" / skill_id).exists():
-        raise ValueError(f"'{skill_id}' already exists in skills/ or packages/")
-    target.mkdir(parents=True)
-    md = "\n".join([
-        "---",
-        f"name: {skill_id}",
-        f"description: {json.dumps(description, ensure_ascii=False)}",
-        "metadata:",
-        f"  business_lines: {json.dumps(business_lines, ensure_ascii=False)}",
-        f"  tech_stacks: {json.dumps(tech_stacks, ensure_ascii=False)}",
-        "  match_keywords: []",
-        "---",
-        "",
-        f"# {skill_id}",
-        "",
-        description,
-        "",
-    ])
-    (target / "SKILL.md").write_text(md, encoding="utf-8")
-    return {"created": str(target / "SKILL.md")}
-
-
-def scaffold_package(root: Path, pkg_id: str, title: str, description: str, business_lines: list[str], tech_stacks: list[str]):
-    if not SLUG_RE.match(pkg_id):
-        raise ValueError(f"Invalid package id '{pkg_id}'; use lowercase letters, digits, and hyphens")
-    target = root / "packages" / pkg_id
-    if target.exists() or (root / "skills" / pkg_id).exists():
-        raise ValueError(f"'{pkg_id}' already exists in packages/ or skills/")
-    (target / "bin").mkdir(parents=True)
-    (target / "scripts").mkdir(parents=True)
-
-    (target / "scripts/main.py").write_text(
-        '#!/usr/bin/env python3\nimport argparse\nimport json\n\n'
-        f'p = argparse.ArgumentParser(prog={pkg_id!r}, description={description!r})\n'
-        'sub = p.add_subparsers(dest="subcommand", required=True)\n'
-        'sub.add_parser("ping", help="Health check")\n'
-        'args = p.parse_args()\n'
-        'print(json.dumps({"ok": True, "subcommand": args.subcommand}, ensure_ascii=False, indent=2))\n',
-        encoding="utf-8",
-    )
-    bin_file = target / "bin" / pkg_id
-    bin_file.write_text(
-        '#!/usr/bin/env python3\nfrom pathlib import Path\nimport os\nimport sys\n\n'
-        'SCRIPT = Path(__file__).resolve().parents[1] / "scripts/main.py"\n'
-        'os.execv(sys.executable, [sys.executable, "-B", str(SCRIPT), *sys.argv[1:]])\n',
-        encoding="utf-8",
-    )
-    bin_file.chmod(bin_file.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
-
-    manifest = {
-        "id": pkg_id,
-        "title": title,
-        "description": description,
-        "business_lines": business_lines,
-        "tech_stacks": tech_stacks,
-        "cli": {"command": pkg_id, "bin": f"bin/{pkg_id}", "help": f"{pkg_id} --help"},
-        "tools": [{"name": "ping", "description": "健康检查示例子命令", "remote": False}],
-    }
-    (target / "toolpack.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-
-    skill_md = "\n".join([
-        "---",
-        f"name: {pkg_id}",
-        f"description: {json.dumps(f'{title}：{description}', ensure_ascii=False)}",
-        "metadata:",
-        f"  business_lines: {json.dumps(business_lines, ensure_ascii=False)}",
-        f"  tech_stacks: {json.dumps(tech_stacks, ensure_ascii=False)}",
-        "---",
-        "",
-        f"# {title} (`{pkg_id}`)",
-        "",
-        description,
-        "",
-        "## 参数确认与调用约定",
-        "",
-        "调用前必须先运行 `--help` 核实子命令与精确参数，禁止猜测参数名：",
-        "",
-        "```sh",
-        f"{pkg_id} --help",
-        f"{pkg_id} <subcommand> --help",
-        "```",
-        "",
-    ])
-    (target / "SKILL.md").write_text(skill_md, encoding="utf-8")
-    return {"created_package": str(target), "files": ["toolpack.json", "SKILL.md", f"bin/{pkg_id}", "scripts/main.py"]}
-
-
-def main(argv=None):
-    parser = argparse.ArgumentParser(prog="python3 -m agent_tools", description="Agent Tools 框架 CLI")
+def main(argv=None, *, prog="python3 -m agent_tools"):
+    parser = argparse.ArgumentParser(prog=prog, description="Agent Tools 框架 CLI")
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="仓库根目录")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    sub.add_parser("bootstrap", help="在资产分支创建、同步并自检 Agent Tools 工具包")
 
     val = sub.add_parser("validate", help="按框架契约校验 skills/、packages/、knowledge/")
     val.add_argument("--skip-cli-help", action="store_true", help="跳过 CLI --help 子进程自检")
@@ -140,6 +52,9 @@ def main(argv=None):
     split_csv = lambda s: [x.strip() for x in s.split(",") if x.strip()]
 
     try:
+        if args.command == "bootstrap":
+            print(json.dumps(bootstrap_workspace(root), ensure_ascii=False, indent=2))
+            return 0
         if args.command == "validate":
             res = validate_workspace(root, run_cli_help=not args.skip_cli_help)
             print(json.dumps(res, ensure_ascii=False, indent=2))
