@@ -1,9 +1,23 @@
 """Create the standard skill and tool package skeletons."""
 import json
 from pathlib import Path
+import shlex
 import stat
 
 from .contract import SLUG_RE
+
+
+def python_launcher(source: str) -> str:
+    return """#!/bin/sh
+python=python3
+if ! "$python" -B -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+    python="$HOME/.local/share/agent-tools/bin/python3.12"
+    if [ ! -x "$python" ]; then
+        printf '%s\n' 'Agent Tools requires Python 3.10+. Run sh agent_tools/install.sh from your workspace.' >&2
+        exit 1
+    fi
+fi
+""" + f'exec "$python" -B -c {shlex.quote(source)} "$0" "$@"\n'
 
 
 def scaffold_skill(root: Path, skill_id: str, description: str, business_lines: list[str], tech_stacks: list[str]):
@@ -51,12 +65,14 @@ def scaffold_package(root: Path, pkg_id: str, title: str, description: str, busi
         encoding="utf-8",
     )
     bin_file = target / "bin" / pkg_id
-    bin_file.write_text(
-        '#!/usr/bin/env python3\nfrom pathlib import Path\nimport os\nimport sys\n\n'
-        'SCRIPT = Path(__file__).resolve().parents[1] / "scripts/main.py"\n'
-        'os.execv(sys.executable, [sys.executable, "-B", str(SCRIPT), *sys.argv[1:]])\n',
-        encoding="utf-8",
-    )
+    bin_file.write_text(python_launcher("""
+from pathlib import Path
+import os
+import sys
+
+script = Path(sys.argv[1]).resolve().parents[1] / "scripts/main.py"
+os.execv(sys.executable, [sys.executable, "-B", str(script), *sys.argv[2:]])
+"""), encoding="utf-8")
     bin_file.chmod(bin_file.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
     manifest = {

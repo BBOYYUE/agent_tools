@@ -4,13 +4,11 @@
 
 ## 一句话交给 Agent 使用 / 维护
 
-将 `<仓库 Git 地址>` 换成可访问的 Git URL 或本地 Git 仓库路径，把下面这句话交给 Coding Agent 执行。
+把下面这句话交给你的 Coding Agent。
 
-> 请从 <仓库 Git 地址> 克隆 Agent Tools 到本机固定目录（已有同源工作区就复用），阅读 AGENTS.md 和 docs/CONTRACT.md，确认 Git 和 Python 3.10+ 可用，切换到我的个人或团队资产分支（没有就创建一个），运行 `python3 -B -m agent_tools bootstrap`，完成工作区初始化、Agent Tools 技能和 CLI 注册及功能自检，并报告实际注册路径和结果。
+> 帮我安装 Agent Tools：<https://raw.githubusercontent.com/BBOYYUE/agent_tools/main/docs/INSTALL.md>
 
-`bootstrap` 用框架脚手架创建 `packages/agent-tools/`，包含 `toolpack.json`、`SKILL.md` 和可执行的 `bin/agent-tools`。它会校验工作区，按配置运行软链同步，从仓库外通过已注册的 CLI 检查各子命令的帮助和资产清单，并确认技能链接可读。重复执行会复用已有包。框架使用 Python 标准库，克隆后即可运行。
-
-当前会话可以直接读取输出的 `SKILL.md` 路径并调用输出的 CLI 路径。支持 `~/.agents/skills` 的客户端可以在启动时自动发现默认位置下的技能。`agent-tools list` 能列出仓库和知识笔记的位置。
+Agent 按[安装指南](docs/INSTALL.md)克隆或复用工作区，准备 Python 运行时并注册技能和 CLI。安装完成后，当前会话即可通过输出的路径读取技能和调用 CLI。支持 `~/.agents/skills` 的客户端也可以在启动时自动发现默认位置下的技能。
 
 - **新增工具包**
 
@@ -43,7 +41,7 @@
 
 ```sh
 # 首次安装，在克隆后的个人或团队资产分支执行
-python3 -B -m agent_tools bootstrap
+sh agent_tools/install.sh
 
 # 1. 校验所有 skills / packages / knowledge 是否符合契约（含软链 --help 实测）
 agent-tools validate

@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 from .contract import validate_workspace
-from .scaffold import scaffold_package
+from .scaffold import python_launcher, scaffold_package
 from .sync import sync_workspace
 
 PACKAGE_ID = "agent-tools"
@@ -35,7 +35,18 @@ description: {json.dumps(DESCRIPTION, ensure_ascii=False)}
 6. 完成修改后运行 `agent-tools validate` 和 `agent-tools sync`，检查校验和注册结果。
 """
 
-LAUNCHER = """#!/usr/bin/env python3
+LAUNCHER = python_launcher("""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(sys.argv[1]).resolve().parents[3]))
+
+from agent_tools.__main__ import main
+
+sys.exit(main(sys.argv[2:], prog="agent-tools"))
+""")
+
+LEGACY_LAUNCHER = """#!/usr/bin/env python3
 from pathlib import Path
 import sys
 
@@ -102,6 +113,10 @@ def bootstrap_workspace(root: Path) -> dict:
     created = not (package.exists() or package.is_symlink())
     if created:
         _create_package(package)
+    launcher = package / "bin" / PACKAGE_ID
+    if launcher.is_file() and not launcher.is_symlink() and not package.is_symlink():
+        if launcher.read_bytes() == LEGACY_LAUNCHER.encode():
+            launcher.write_text(LAUNCHER, encoding="utf-8")
     for directory in ("skills", "knowledge"):
         (root / directory).mkdir(exist_ok=True)
 
@@ -110,7 +125,6 @@ def bootstrap_workspace(root: Path) -> dict:
         raise ValueError("Workspace validation failed:\n" + "\n".join(validation["errors"]))
     preview = sync_workspace(root, check_only=True)
     _check_sync(preview)
-    launcher = package / "bin" / PACKAGE_ID
     if not any(item["command"] == PACKAGE_ID and Path(item["source"]) == launcher
                for item in preview["binaries"]):
         raise ValueError(f"{package} must register {launcher} as {PACKAGE_ID}")

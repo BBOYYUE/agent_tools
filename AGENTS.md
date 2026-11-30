@@ -19,9 +19,9 @@
 
 ### 首次接入本机
 
-1. 将用户提供的 Git 仓库克隆到本机固定目录，或复用同源工作区。进入仓库后阅读本文件和 [契约规范](docs/CONTRACT.md)，确认 Git 与 Python 3.10+ 可运行。
+1. 按[安装指南](docs/INSTALL.md)把仓库克隆到本机固定目录，或复用同源工作区。进入仓库后阅读本文件和[契约规范](docs/CONTRACT.md)。
 2. 运行 `git branch --show-current`。切换到用户的个人或团队资产分支。全新克隆没有指定资产分支时，用 `git switch -c codex/agent-tools-assets` 创建本地分支。
-3. 运行 `python3 -B -m agent_tools bootstrap`。它用标准脚手架创建 `packages/agent-tools/`，校验工作区，按现有软链配置注册包内 `SKILL.md` 和 `agent-tools` CLI，再通过注册的绝对路径进行自检。
+3. 运行 `sh agent_tools/install.sh`。它准备 Python 运行时，再执行 `bootstrap`，用标准脚手架创建 `packages/agent-tools/`，校验工作区，按现有软链配置注册包内 `SKILL.md` 和 `agent-tools` CLI，并通过注册的绝对路径进行自检。
 4. 检查输出的 `ok`、`skills` 和 `executable`。当前会话可直接读取技能并使用该 CLI 路径。遇到注册冲突时先查看输出所指向的文件或软链。
 
 ### 场景 A：新增一个领域/技术栈规范（Skill）

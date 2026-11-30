@@ -78,6 +78,22 @@ class FrameworkContractTests(unittest.TestCase):
             ping = run(str(home / ".local/bin/test-cli"), "ping")
             self.assertTrue(json.loads(ping.stdout)["ok"])
 
+            test_path = base / "test-path"
+            test_path.mkdir()
+            (test_path / "python3").write_text("#!/bin/sh\nexit 127\n")
+            (test_path / "uv").write_text(
+                '#!/bin/sh\nset -eu\nmkdir -p "$UV_PYTHON_BIN_DIR"\n'
+                'ln -s "$AGENT_TOOLS_TEST_PYTHON" "$UV_PYTHON_BIN_DIR/python3.12"\n'
+            )
+            for name in ("python3", "uv"):
+                (test_path / name).chmod(0o755)
+            env["PATH"] = f"{test_path}{os.pathsep}{os.environ['PATH']}"
+            env["AGENT_TOOLS_TEST_PYTHON"] = sys.executable
+            self.assertTrue(json.loads(run("sh", "agent_tools/install.sh", cwd=checkout).stdout)["ok"])
+            self.assertTrue(json.loads(run(str(binary), "validate").stdout)["ok"])
+            self.assertTrue(json.loads(run(str(home / ".local/bin/test-cli"), "ping").stdout)["ok"])
+            self.assertFalse((checkout / ".venv").exists())
+
     def test_current_workspace_passes_contract_validation(self):
         result = validate_workspace(ROOT)
         self.assertTrue(result["ok"], result["errors"])
