@@ -1,14 +1,6 @@
 #!/bin/sh
 set -eu
 
-branch=$(git branch --show-current)
-case "$branch" in
-    ''|main)
-        printf '%s\n' 'Switch to a personal or team asset branch before installing.' >&2
-        exit 1
-        ;;
-esac
-
 cd "$(git rev-parse --show-toplevel)"
 if python3 -B -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
     exec python3 -B -m agent_tools bootstrap

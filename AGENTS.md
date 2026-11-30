@@ -2,7 +2,9 @@
 
 本仓库由框架层与用户资产层严格分离组成。任何 AI Agent 在接入、新增或维护知识（Skills/Knowledge）与工具包（Packages）时，必须严格遵守本文件与 [docs/CONTRACT.md](docs/CONTRACT.md)。
 
-## 1. 目录与分支隔离铁律（严禁混放）
+## 1. 本项目贡献的目录与分支约定
+
+下表的分支归属用于向本项目贡献框架或维护我们自己的资产。安装者自行决定工作区的 Git 分支安排。
 
 | 区域 | 路径 | 归属分支 | 说明 |
 |---|---|---|---|
@@ -11,7 +13,7 @@
 | **独立工具包** | `packages/<id>/{toolpack.json, SKILL.md, bin/<cli>, scripts/...}` | 用户/团队分支 | 每个工具包**自带** `SKILL.md` 使用说明，**不要把工具说明拆到 `skills/` 下**，框架也**不自动生成隐藏技能文件**。 |
 | **补充知识** | `knowledge/**/*.md` | 用户/团队分支 | 日常排障记录与业务笔记（纯 GFM Markdown，兼容 Obsidian）。 |
 
-- **开始任何新增/修改前**：先运行 `git branch --show-current` 确认当前不在 `main` 分支（除非用户明确要求升级框架本身）。若当前在 `main`，先切换到用户的个人/工作分支（如 `git checkout <user-branch>` 或新建分支）。
+- 在本项目维护我们自己的资产前，先运行 `git branch --show-current` 确认分支，并按表中的归属安排切换。框架升级在 `main` 上维护。
 
 ---
 
@@ -20,7 +22,7 @@
 ### 首次接入本机
 
 1. 按[安装指南](docs/INSTALL.md)把仓库克隆到本机固定目录，或复用同源工作区。进入仓库后阅读本文件和[契约规范](docs/CONTRACT.md)。
-2. 运行 `git branch --show-current`。切换到用户的个人或团队资产分支。全新克隆没有指定资产分支时，用 `git switch -c codex/agent-tools-assets` 创建本地分支。
+2. 用户指定工作分支时，在安装前切换到该分支。其余情况使用当前检出。
 3. 运行 `sh agent_tools/install.sh`。它准备 Python 运行时，再执行 `bootstrap`，用标准脚手架创建 `packages/agent-tools/`，校验工作区，按现有软链配置注册包内 `SKILL.md` 和 `agent-tools` CLI，并通过注册的绝对路径进行自检。
 4. 检查输出的 `ok`、`skills` 和 `executable`。当前会话可直接读取技能并使用该 CLI 路径。遇到注册冲突时先查看输出所指向的文件或软链。
 

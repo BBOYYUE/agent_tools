@@ -12,21 +12,21 @@ Agent 按[安装指南](docs/INSTALL.md)克隆或复用工作区，准备 Python
 
 - **新增工具包**
 
-  > 请用 Agent Tools 在我的资产分支新增一个 <工具名> 工具包（功能：<描述>），校验后同步。
+  > 请用 Agent Tools 新增一个 <工具名> 工具包（功能：<描述>），校验后同步。
 - **新增开发规范技能**
 
-  > 请用 Agent Tools 在我的资产分支把以下开发规范整理为 <技能名> Skill，校验后同步。
+  > 请用 Agent Tools 把以下开发规范整理为 <技能名> Skill，校验后同步。
 - **维护知识笔记**
 
-  > 请用 Agent Tools 在我的资产分支查找并更新 <主题> 的知识笔记，按契约校验。
+  > 请用 Agent Tools 查找并更新 <主题> 的知识笔记，按契约校验。
 
 ---
 
 ## 核心特性
 
-1. **框架与个人资产彻底分离**：
-   - 框架代码集中在 `agent_tools/`、`docs/`、`tests/`（维护于 `main` 分支）；
-   - 用户的 `skills/`、`packages/`、`knowledge/` 纯净独立（维护于个人/团队分支），合并升级框架零冲突。
+1. **框架与资产分目录维护**：
+   - 框架代码集中在 `agent_tools/`、`docs/`、`tests/`。
+   - 资产存放在 `skills/`、`packages/`、`knowledge/`。Git 分支由使用者自行管理。
 2. **显式唯一契约，零隐式生成**：
    - 纯规范放 `skills/<id>/SKILL.md`；
    - 独立工具放 `packages/<id>/`（固定由 `toolpack.json` + `SKILL.md` + `bin/<command>` 三件套组成），不在缓存中暗中拼装影子文件。详见 [契约规范](docs/CONTRACT.md)。
@@ -40,7 +40,7 @@ Agent 按[安装指南](docs/INSTALL.md)克隆或复用工作区，准备 Python
 ## 框架 CLI 命令速查
 
 ```sh
-# 首次安装，在克隆后的个人或团队资产分支执行
+# 首次安装，在工作区根目录执行
 sh agent_tools/install.sh
 
 # 1. 校验所有 skills / packages / knowledge 是否符合契约（含软链 --help 实测）

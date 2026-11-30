@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from agent_tools.__main__ import main, scaffold_package, scaffold_skill
+from agent_tools.bootstrap import LEGACY_SKILL, SKILL
 from agent_tools.contract import validate_workspace
 from agent_tools.sync import save_user_config, sync_workspace
 
@@ -36,11 +37,6 @@ class FrameworkContractTests(unittest.TestCase):
                 "-c", "commit.gpgsign=false", "commit", "-m", "Framework", cwd=upstream)
             run("git", "clone", str(upstream), str(checkout))
             bootstrap = (sys.executable, "-B", "-m", "agent_tools", "bootstrap")
-            rejected = run(*bootstrap, cwd=checkout, check=False)
-            self.assertEqual(rejected.returncode, 2, rejected.stderr)
-            self.assertFalse((checkout / "packages").exists())
-            run("git", "switch", "-c", "codex/agent-tools-assets", cwd=checkout)
-
             binary = home / ".local/bin/agent-tools"
             binary.parent.mkdir(parents=True)
             foreign = base / "foreign-command"
@@ -53,13 +49,15 @@ class FrameworkContractTests(unittest.TestCase):
             self.assertFalse((home / ".agents/skills/agent-tools").exists())
             binary.unlink()
 
-            installed = json.loads(run(*bootstrap, cwd=checkout).stdout)
+            installed = json.loads(run("sh", "agent_tools/install.sh", cwd=checkout).stdout)
             self.assertTrue(installed["ok"])
+            self.assertEqual(installed["branch"], "main")
             skill = home / ".agents/skills/agent-tools/SKILL.md"
             self.assertEqual(Path(installed["skills"][0]), skill)
             self.assertEqual(Path(installed["executable"]), binary)
-            self.assertTrue(skill.is_file())
+            skill.write_text(LEGACY_SKILL, encoding="utf-8")
             self.assertFalse(json.loads(run(*bootstrap, cwd=checkout).stdout)["created"])
+            self.assertEqual(skill.read_text(encoding="utf-8"), SKILL)
 
             run(str(binary), "init-skill", "test-guide", "--description", "Development conventions")
             run(str(binary), "init-package", "test-cli", "--title", "Test CLI", "--description", "Demo")
@@ -89,7 +87,10 @@ class FrameworkContractTests(unittest.TestCase):
                 (test_path / name).chmod(0o755)
             env["PATH"] = f"{test_path}{os.pathsep}{os.environ['PATH']}"
             env["AGENT_TOOLS_TEST_PYTHON"] = sys.executable
-            self.assertTrue(json.loads(run("sh", "agent_tools/install.sh", cwd=checkout).stdout)["ok"])
+            run("git", "switch", "--detach", cwd=checkout)
+            detached = json.loads(run("sh", "agent_tools/install.sh", cwd=checkout).stdout)
+            self.assertTrue(detached["ok"])
+            self.assertEqual(detached["branch"], "")
             self.assertTrue(json.loads(run(str(binary), "validate").stdout)["ok"])
             self.assertTrue(json.loads(run(str(home / ".local/bin/test-cli"), "ping").stdout)["ok"])
             self.assertFalse((checkout / ".venv").exists())

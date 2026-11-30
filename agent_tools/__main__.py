@@ -17,7 +17,7 @@ def main(argv=None, *, prog="python3 -m agent_tools"):
     parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="仓库根目录")
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("bootstrap", help="在资产分支创建、同步并自检 Agent Tools 工具包")
+    sub.add_parser("bootstrap", help="在当前工作区创建、同步并自检 Agent Tools 工具包")
 
     val = sub.add_parser("validate", help="按框架契约校验 skills/、packages/、knowledge/")
     val.add_argument("--skip-cli-help", action="store_true", help="跳过 CLI --help 子进程自检")

@@ -14,7 +14,7 @@ git clone https://github.com/BBOYYUE/agent_tools.git "$HOME/.local/share/agent-t
 cd "$HOME/.local/share/agent-tools/workspace"
 ```
 
-阅读仓库根目录的 [AGENTS.md](../AGENTS.md) 和 [契约规范](CONTRACT.md)。用 `git branch --show-current` 确认分支，进入用户指定的个人或团队资产分支。全新克隆且用户未指定时，运行 `git switch -c codex/agent-tools-assets`。
+阅读仓库根目录的 [AGENTS.md](../AGENTS.md) 和 [契约规范](CONTRACT.md)。安装可以在当前检出中执行。用户有自己的分支安排时，按其工作区约定操作。
 
 ## 2. 安装并注册
 
