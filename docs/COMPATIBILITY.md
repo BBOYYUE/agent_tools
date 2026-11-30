@@ -1,13 +1,15 @@
 # 客户端兼容性
 
-以下路径来自客户端官方文档，核对于 2026-11-30。项目实测覆盖 Agent Tools 的软链与 CLI 调用，逐客户端的端到端验证待补。
+客户端官方文档与 macOS 本机验证结果核对于 2026-11-30。表格区分技能目录、技能发现和 CLI 执行。
 
 | 本地客户端 | 官方文档中的用户级技能目录 | 使用 Agent Tools |
 | --- | --- | --- |
 | Codex | `~/.agents/skills`，文档明确支持技能目录软链 | 默认同步路径匹配。[Codex 技能文档](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) |
 | Claude Code | `~/.claude/skills`，文档明确支持技能目录软链 | 将该目录加入同步配置。[Claude 技能文档](https://code.claude.com/docs/en/skills#skill-locations) |
-| Kimi Code CLI | `~/.agents/skills` 和 Kimi 专用目录 | 默认同步路径匹配，目录软链仍需在所用版本的会话中验证。[Kimi Code 技能文档](https://moonshotai.github.io/kimi-code/en/customization/skills#skill-locations) |
+| Kimi Code CLI | `~/.agents/skills` 和 Kimi 专用目录 | 0.34.0 实测发现用户目录下的技能软链，新会话回报 `skill:agent-tools`，且成功执行 `agent-tools list`。[Kimi Code 技能文档](https://moonshotai.github.io/kimi-code/en/customization/skills#skill-locations) |
 | 旧版 `kimi` CLI | 通用组优先取 `~/.config/agents/skills`，再取 `~/.agents/skills` | 如果首选目录已存在，将其加入同步配置，或用 `--skills-dir` 显式指定目录。[旧版 Kimi 技能文档](https://moonshotai.github.io/kimi-cli/en/customization/skills.html#skill-discovery) |
+| Antigravity CLI（`agy`） | 官方文档列出项目的 `.agents/skills` 和用户的 `~/.gemini/config/skills` 等位置 | 1.5.20 在测试工作区没有同名技能时，实测从用户目录 `~/.agents/skills` 发现技能软链，提供 `/agent-tools` 补全，并成功执行 `agent-tools list`。[Antigravity 目录说明](https://antigravity.google/docs/customization-discovery?tab=cli#where-antigravity-looks) |
+| DeepSeek Harness（`dsh`） | 默认文件系统 provider 扫描 `~/.agents/skills`，根目录可用 `DSH_AGENTS_HOME` 覆盖 | 0.1.0-rc.7 的文件系统 provider 实测从用户技能目录发现软链并读取正文。本机 headless profile 在解析本地凭据时退出，会话内调用 CLI 待验证。 |
 
 ## 配置和确认
 
