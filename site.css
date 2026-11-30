@@ -178,3 +178,48 @@ h3 { font-size: 1.175rem; margin-block: .55rem .35rem; }
   .install { padding: 19px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.demo, .compatibility {
+  display: grid;
+  grid-template-columns: minmax(0, .65fr) minmax(0, 1fr);
+  gap: 34px;
+  align-items: center;
+}
+.demo-run { padding: 20px; }
+.demo-run pre {
+  margin: 8px 0 15px;
+  padding: 10px 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: var(--radius-md);
+  background: var(--color-console);
+  color: var(--color-console-text);
+}
+.demo-run pre:last-child { margin-bottom: 0; }
+.demo-run code span { color: var(--color-console-accent); }
+.demo-run code strong { color: #7ee787; font-weight: 600; }
+.detail-link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--color-primary);
+  font-size: .9375rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+#install { border-top: 1px solid var(--color-border); }
+.compatibility { margin-top: 32px; }
+.client-list { margin: 0; }
+.client-list > div {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 8px;
+  padding-block: 9px;
+  border-bottom: 1px solid var(--color-border);
+}
+.client-list dt { font-weight: 650; }
+.client-list dd { margin: 0; color: var(--color-text-secondary); }
+@media (max-width: 690px) {
+  .demo, .compatibility { grid-template-columns: 1fr; gap: 18px; }
+  .client-list > div { grid-template-columns: 1fr; gap: 2px; }
+}

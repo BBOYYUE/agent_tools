@@ -104,6 +104,22 @@ agent-tools init-package my-cli --title "我的工具" --description "本地工�
       </div>
     </section>
 
+    <section class="section shell demo" id="demo">
+      <div class="section-intro">
+        <h2>创建一次，下次直接用</h2>
+        <p>把重复的英文词数统计交给 <code>word-tally</code>。让 Agent 创建并注册工具包，下次换一段文本，它就能根据包内技能和 <code>--help</code> 调用同一个命令。</p>
+        <a class="detail-link" href="https://github.com/BBOYYUE/agent_tools/blob/main/docs/DEMO.md">查看演示提示词</a>
+      </div>
+      <div class="card demo-run">
+        <p class="sample-label">首次运行</p>
+        <pre><code><span>$</span> word-tally count --text "Skills make tools reusable"
+<strong>{"words": 4}</strong></code></pre>
+        <p class="sample-label">换段文本复用</p>
+        <pre><code><span>$</span> word-tally count --text "A shared CLI stays useful"
+<strong>{"words": 5}</strong></code></pre>
+      </div>
+    </section>
+
     <section class="section shell" id="install">
       <div class="install card">
         <div><h2>一句话安装</h2>
@@ -117,6 +133,18 @@ agent-tools init-package my-cli --title "我的工具" --description "本地工�
           </div>
           <p class="copy-status" id="copy-status" role="status"></p>
         </div>
+      </div>
+      <div class="compatibility">
+        <div class="section-intro">
+          <h2>客户端兼容性</h2>
+          <p>按官方文档核对本地技能目录。容器或云端会话需要能访问工作区和可执行文件。</p>
+          <a class="detail-link" href="https://github.com/BBOYYUE/agent_tools/blob/main/docs/COMPATIBILITY.md">查看配置和验证步骤</a>
+        </div>
+        <dl class="client-list">
+          <div><dt>Codex</dt><dd><code>~/.agents/skills</code>，默认路径匹配</dd></div>
+          <div><dt>Claude Code</dt><dd><code>~/.claude/skills</code>，需加入同步配置</dd></div>
+          <div><dt>Kimi Code CLI</dt><dd><code>~/.agents/skills</code>，默认路径匹配，软链需在对应版本验证</dd></div>
+        </dl>
       </div>
     </section>
   </main>
