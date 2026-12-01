@@ -1,6 +1,6 @@
 # 客户端兼容性
 
-客户端官方文档与 macOS 本机验证结果核对于 2026-11-30。表格区分技能目录、技能发现和 CLI 执行。
+以下为 macOS 本机验证结果和客户端官方文档。表格区分技能目录、技能发现和 CLI 执行。
 
 | 本地客户端 | 官方文档中的用户级技能目录 | 使用 Agent Tools |
 | --- | --- | --- |
@@ -8,7 +8,7 @@
 | Kimi Code CLI | `~/.agents/skills` 和 Kimi 专用目录 | 0.34.0 实测发现用户目录下的技能软链，新会话回报 `skill:agent-tools`，且成功执行 `agent-tools list`。[Kimi Code 技能文档](https://moonshotai.github.io/kimi-code/en/customization/skills#skill-locations) |
 | 旧版 `kimi` CLI | 通用组优先取 `~/.config/agents/skills`，再取 `~/.agents/skills` | 如果首选目录已存在，将其加入同步配置，或用 `--skills-dir` 显式指定目录。[旧版 Kimi 技能文档](https://moonshotai.github.io/kimi-cli/en/customization/skills.html#skill-discovery) |
 | Antigravity CLI（`agy`） | 官方文档列出项目的 `.agents/skills` 和用户的 `~/.gemini/config/skills` 等位置 | 1.5.20 在测试工作区没有同名技能时，实测从用户目录 `~/.agents/skills` 发现技能软链，提供 `/agent-tools` 补全，并成功执行 `agent-tools list`。[Antigravity 目录说明](https://antigravity.google/docs/customization-discovery?tab=cli#where-antigravity-looks) |
-| DeepSeek Harness（`dsh`） | 默认文件系统 provider 扫描 `~/.agents/skills`，根目录可用 `DSH_AGENTS_HOME` 覆盖 | 0.1.0-rc.7 的文件系统 provider 实测从用户技能目录发现软链并读取正文。本机 headless profile 在解析本地凭据时退出，会话内调用 CLI 待验证。 |
+| DeepSeek Harness（`dsh`） | 默认文件系统 provider 扫描 `~/.agents/skills`，根目录可用 `DSH_AGENTS_HOME` 覆盖 | 0.2.2-rc.5 于 2026-12-01 实测通过。Headless 通过临时配置复用已保存的认证，在只读会话内从软链加载技能正文，并成功执行 `agent-tools list`。[Headless 凭据配置](https://github.com/deepseek-ai/deepseek-harness/blob/dsh-v0.2.2-rc.5/packages/bundle/headless/README.md#credentials) |
 | Hermes Agent | 本地技能目录为 `$HERMES_HOME/skills`，可通过 `skills.external_dirs` 添加其他目录 | 本机 `v0.23.5+485.g67b0134.dirty` 添加外部目录后，实测技能列表、正文读取及终端工具执行 `agent-tools list` 均通过。完整模型会话待验证。[Hermes 技能文档](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills/) |
 
 ## 配置和确认
