@@ -8,7 +8,7 @@
 
 | 区域 | 路径 | 归属分支 | 说明 |
 |---|---|---|---|
-| **框架层** | `agent_tools/`、`docs/`、`tests/`、`AGENTS.md`、`README.md`、`.gitignore` | `main` | 发现、校验、脚手架与软链同步引擎。新增个人工具或技能时**禁止修改框架层文件**。 |
+| **框架层** | `agent_tools/`、`docs/`、`tests/`、`AGENTS.md`、`README.md`、`.gitignore` | `main` | 发现、校验、脚手架与注册同步引擎。新增个人工具或技能时**禁止修改框架层文件**。 |
 | **纯知识技能** | `skills/<id>/SKILL.md`（可选 `references/*.md`） | 用户/团队分支 | 仅放编码规范、架构约定与领域知识，**不含可执行工具**。 |
 | **独立工具包** | `packages/<id>/{toolpack.json, SKILL.md, bin/<cli>, scripts/...}` | 用户/团队分支 | 每个工具包**自带** `SKILL.md` 使用说明，**不要把工具说明拆到 `skills/` 下**，框架也**不自动生成隐藏技能文件**。 |
 | **补充知识** | `knowledge/**/*.md` | 用户/团队分支 | 日常排障记录与业务笔记（纯 GFM Markdown，兼容 Obsidian）。 |
@@ -23,7 +23,7 @@
 
 1. 按[安装指南](docs/INSTALL.md)把仓库克隆到本机固定目录，或复用同源工作区。进入仓库后阅读本文件和[契约规范](docs/CONTRACT.md)。
 2. 用户指定工作分支时，在安装前切换到该分支。其余情况使用当前检出。
-3. 运行 `sh agent_tools/install.sh`。它准备 Python 运行时，再执行 `bootstrap`，用标准脚手架创建 `packages/agent-tools/`，校验工作区，按现有软链配置注册包内 `SKILL.md` 和 `agent-tools` CLI，并通过注册的绝对路径进行自检。
+3. macOS、Linux 或 Windows Git Bash 运行 `sh agent_tools/install.sh`；Windows PowerShell 运行 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File agent_tools/install.ps1`。安装器准备 Python 运行时，再执行 `bootstrap`，用标准脚手架创建 `packages/agent-tools/`，校验工作区，按现有配置注册包内 `SKILL.md` 和 `agent-tools` CLI，并通过注册的绝对路径进行自检。
 4. 检查输出的 `ok`、`skills` 和 `executable`。当前会话可直接读取技能并使用该 CLI 路径。遇到注册冲突时先查看输出所指向的文件或软链。
 
 ### 场景 A：新增一个领域/技术栈规范（Skill）
@@ -75,6 +75,6 @@
 
 ## 3. Agent 如何发现与调用工具（运行机制）
 
-1. **自动发现（L0）**：`python3 -m agent_tools sync` 将 `skills/<id>` 与 `packages/<id>` 统一软链到 `~/.agents/skills/<id>`，将 `packages/<id>/bin/<cmd>` 软链到 `~/.local/bin/<cmd>`。任何支持 `~/.agents/skills` 的 Agent 启动时自动读取各 `SKILL.md` 顶部的 `name` + `description`。
+1. **自动发现（L0）**：`python3 -m agent_tools sync` 将 `skills/<id>` 与 `packages/<id>` 统一软链到 `~/.agents/skills/<id>`。POSIX 系统将 `packages/<id>/bin/<cmd>` 软链到 `~/.local/bin/<cmd>`；Windows 生成 `<cmd>.cmd` 和 `<cmd>.ps1`，PowerShell 优先使用后者。任何支持 `~/.agents/skills` 的 Agent 启动时自动读取各 `SKILL.md` 顶部的 `name` + `description`。
 2. **阅读说明（L1）**：命中需求时，Agent 打开 `~/.agents/skills/<id>/SKILL.md` 查看规则或工具子命令列表。
 3. **确认参数（L2）**：调用工具前，Agent 执行 `~/.local/bin/<cmd> --help`（或 `<cmd> <subcommand> --help`）读取最新参数约束，随后执行命令解析 JSON 输出。

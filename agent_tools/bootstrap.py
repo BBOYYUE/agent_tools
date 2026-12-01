@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 from .contract import validate_workspace
-from .scaffold import python_launcher, scaffold_package
+from .scaffold import legacy_shell_launcher, python_launcher, scaffold_package
 from .sync import sync_workspace
 
 PACKAGE_ID = "agent-tools"
@@ -39,11 +39,11 @@ LAUNCHER = python_launcher("""
 from pathlib import Path
 import sys
 
-sys.path.insert(0, str(Path(sys.argv[1]).resolve().parents[3]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from agent_tools.__main__ import main
 
-sys.exit(main(sys.argv[2:], prog="agent-tools"))
+sys.exit(main(sys.argv[1:], prog="agent-tools"))
 """)
 
 LEGACY_SKILL = SKILL.replace(
@@ -62,6 +62,17 @@ from agent_tools.__main__ import main
 
 sys.exit(main(prog="agent-tools"))
 """
+
+SHELL_LAUNCHER = legacy_shell_launcher("""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(sys.argv[1]).resolve().parents[3]))
+
+from agent_tools.__main__ import main
+
+sys.exit(main(sys.argv[2:], prog="agent-tools"))
+""")
 
 
 def _run(command: list[str], cwd: Path) -> str:
@@ -119,9 +130,13 @@ def bootstrap_workspace(root: Path) -> dict:
     launcher = package / "bin" / PACKAGE_ID
     skill = package / "SKILL.md"
     if not created and not package.is_symlink():
-        for path, old, new in ((launcher, LEGACY_LAUNCHER, LAUNCHER), (skill, LEGACY_SKILL, SKILL)):
-            if path.is_file() and not path.is_symlink() and path.read_bytes() == old.encode("utf-8"):
-                path.write_text(new, encoding="utf-8")
+        migrations = (
+            (launcher, (LEGACY_LAUNCHER, SHELL_LAUNCHER), LAUNCHER),
+            (skill, (LEGACY_SKILL,), SKILL),
+        )
+        for path, old_versions, new in migrations:
+            if path.is_file() and not path.is_symlink() and path.read_text(encoding="utf-8") in old_versions:
+                path.write_text(new, encoding="utf-8", newline="\n")
     for directory in ("skills", "knowledge"):
         (root / directory).mkdir(exist_ok=True)
 
@@ -136,7 +151,9 @@ def bootstrap_workspace(root: Path) -> dict:
     result = sync_workspace(root)
     _check_sync(result)
 
-    executable = (Path(result["bin_dir"]) / PACKAGE_ID).absolute()
+    executable = Path(next(
+        item["target"] for item in result["binaries"] if item["command"] == PACKAGE_ID
+    )).absolute()
     for name in TOOLS:
         _run([str(executable), name, "--help"], root.parent)
     inventory = json.loads(_run([str(executable), "list"], root.parent))

@@ -33,7 +33,7 @@ Agent 按[安装指南](docs/INSTALL.md)克隆或复用工作区，准备 Python
    - 纯规范放 `skills/<id>/SKILL.md`；
    - 独立工具放 `packages/<id>/`（固定由 `toolpack.json` + `SKILL.md` + `bin/<command>` 三件套组成），不在缓存中暗中拼装影子文件。详见 [契约规范](docs/CONTRACT.md)。
 3. **自动发现 + 按需加载参数**：
-   - `sync` 将 `skills/<id>` 与 `packages/<id>` 统一软链至共识目录 `~/.agents/skills/`，将 CLI 软链至 `~/.local/bin/`；
+   - `sync` 将 `skills/<id>` 与 `packages/<id>` 统一软链至共识目录 `~/.agents/skills/`；POSIX 系统将 CLI 软链至 `~/.local/bin/`，Windows 在该目录生成受管理的 `.cmd` 和 `.ps1` 启动器；
    - 支持技能发现的客户端可先读取 `SKILL.md` 的摘要（L0），命中场景时再读正文（L1）。调用 CLI 前运行 `<command> --help` 获取参数（L2）。
 4. **软链目录由用户做主**：默认只写 `~/.agents/skills` 与 `~/.local/bin`，可通过 `config` 命令按需扩展到其他客户端目录。
 
@@ -44,11 +44,13 @@ Agent 按[安装指南](docs/INSTALL.md)克隆或复用工作区，准备 Python
 ```sh
 # 首次安装，在工作区根目录执行
 sh agent_tools/install.sh
+# Windows PowerShell 也可执行：
+# powershell.exe -NoProfile -ExecutionPolicy Bypass -File agent_tools/install.ps1
 
 # 1. 校验所有 skills / packages / knowledge 是否符合契约（含软链 --help 实测）
 agent-tools validate
 
-# 2. 同步软链（默认目标：~/.agents/skills 与 ~/.local/bin；加 --check 仅预览）
+# 2. 同步技能和 CLI 注册（默认目标：~/.agents/skills 与 ~/.local/bin；加 --check 仅预览）
 agent-tools sync
 
 # 3. 查看当前资产清单与软链目标目录

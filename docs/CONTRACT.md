@@ -78,6 +78,7 @@ packages/<id>/
 可执行入口契约：
 - `bin/<command>` 被软链至 `~/.local/bin/<command>` 后调用时，必须通过 `realpath`（Python `Path(__file__).resolve()`、Node `realpathSync(process.argv[1])`）解析真实脚本路径。
 - `<command> --help`（及各子命令 `--help`）必须以退出码 `0` 输出准确的参数定义。
+- 跨平台 Python 工具使用框架的 `python_launcher` 生成 shell/Python 双兼容入口。Windows 同步器用兼容 Python 执行该入口，并在目标目录生成 `<command>.cmd` 与 `<command>.ps1`；PowerShell 启动器保留参数边界和退出码，POSIX 系统继续使用原入口软链。
 
 ---
 
@@ -87,14 +88,14 @@ packages/<id>/
 
 ---
 
-## 5. 自动发现与软链目标契约（`sync`）
+## 5. 自动发现与注册目标契约（`sync`）
 
-- **默认软链目标**（遵循通用共识，不侵入特定客户端私有目录）：
+- **默认注册目标**（遵循通用共识，不侵入特定客户端私有目录）：
   - 技能目录：`~/.agents/skills`（将 `skills/<id>` 与 `packages/<id>` 1:1 软链至此）
-  - 可执行目录：`~/.local/bin`（将 `packages/<id>/bin/<command>` 1:1 软链至此）
+  - 可执行目录：`~/.local/bin`（POSIX 将 `packages/<id>/bin/<command>` 1:1 软链至此；Windows 生成 `<command>.cmd` 与 `<command>.ps1`）
 - **用户自定义覆盖优先级**（由高到低）：
   1. CLI 参数：`--skill-dir <dir>` / `--bin-dir <dir>`
   2. 环境变量指定的配置文件：`AGENT_TOOLS_CONFIG`
   3. 仓库本地忽略配置：`.agent-tools.local.json`
   4. 用户全局配置：`~/.config/agent-tools/config.json`
-- **安全清理**：`sync` 仅更新或清理指向本仓库 `skills/` 与 `packages/` 的软链，绝不覆盖或删除用户目录中来自其他来源的文件或软链。
+- **安全清理**：`sync` 仅更新或清理指向本仓库 `skills/` 与 `packages/` 的软链，以及带有框架标记且来源属于本仓库的 Windows `.cmd` / `.ps1`；绝不覆盖或删除用户目录中来自其他来源的文件或软链。

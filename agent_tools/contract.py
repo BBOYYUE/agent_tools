@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,63}\Z")
@@ -166,7 +167,10 @@ def validate_workspace(root: Path, run_cli_help: bool = True) -> dict:
                 sym = Path(tmp) / str(cli["command"])
                 sym.symlink_to(bin_path)
                 try:
-                    proc = subprocess.run([str(sym), "--help"], capture_output=True, text=True, timeout=15)
+                    command = [str(sym), "--help"]
+                    if os.name == "nt":
+                        command = [sys.executable, "-B", str(sym), "--help"]
+                    proc = subprocess.run(command, capture_output=True, text=True, timeout=15)
                     if proc.returncode != 0:
                         errors.append(f"{bin_path}: '--help' via symlink exited {proc.returncode}: {proc.stderr.strip()[:200]}")
                 except (OSError, subprocess.TimeoutExpired) as exc:

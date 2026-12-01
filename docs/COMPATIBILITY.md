@@ -17,7 +17,7 @@
 2. 让 Agent 运行 `agent-tools list`。如果命令不在其 `PATH`，让它使用安装输出的绝对路径。
 3. 如果技能未出现，检查客户端扫描目录、软链目标、同名技能和权限。沙箱、容器或云端会话需要在其自己的环境中访问工作区、软链目标和可执行文件。
 
-安装脚本面向 macOS 和 Linux。原生 Windows 未纳入支持范围，WSL 未做专项验证。
+macOS 和 Linux 使用 `install.sh`。Windows 可用 PowerShell 运行 `install.ps1`，也可在 Git Bash 中运行 `install.sh`；Windows 同时注册 `.cmd` 和 `.ps1`，PowerShell 自动优先使用 `.ps1`，不需要通过 Git Bash 调用。PowerShell 执行策略需允许本地脚本（例如 `RemoteSigned`）；cmd.exe 继续使用 `.cmd`。WSL 未做专项验证。
 
 Hermes 用户可以把同步目录追加到当前 profile 的 `config.yaml`，保留已有的外部目录列表。运行 `hermes skills list --enabled-only` 确认。
 

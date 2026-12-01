@@ -7,7 +7,7 @@ import stat
 from .contract import SLUG_RE
 
 
-def python_launcher(source: str) -> str:
+def legacy_shell_launcher(source: str) -> str:
     return """#!/bin/sh
 python=python3
 if ! "$python" -B -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
@@ -18,6 +18,40 @@ if ! "$python" -B -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/n
     fi
 fi
 """ + f'exec "$python" -B -c {shlex.quote(source)} "$0" "$@"\n'
+
+
+def python_launcher(source: str) -> str:
+    return """#!/bin/sh
+''':'
+python=python3
+if ! "$python" -B -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
+    python="$HOME/.local/share/agent-tools/bin/python3.12"
+    if [ ! -x "$python" ]; then
+        printf '%s\n' 'Agent Tools requires Python 3.10+. Run the Agent Tools installer from your workspace.' >&2
+        exit 1
+    fi
+fi
+exec "$python" -B "$0" "$@"
+':'''
+from pathlib import Path
+import os
+import sys
+
+def execute(python, script, args):
+    command = [str(python), "-B", str(script), *args]
+    if os.name == "nt":
+        import subprocess
+        raise SystemExit(subprocess.run(command).returncode)
+    os.execv(str(python), command)
+
+if sys.version_info < (3, 10):
+    python = Path.home() / ".local/share/agent-tools/bin/python3.12"
+    if os.name == "nt":
+        python = Path(str(python) + ".exe")
+    if not python.is_file():
+        raise SystemExit("Agent Tools requires Python 3.10+. Run the Agent Tools installer from your workspace.")
+    execute(python, Path(__file__).resolve(), sys.argv[1:])
+""" + source
 
 
 def scaffold_skill(root: Path, skill_id: str, description: str, business_lines: list[str], tech_stacks: list[str]):
@@ -70,8 +104,8 @@ from pathlib import Path
 import os
 import sys
 
-script = Path(sys.argv[1]).resolve().parents[1] / "scripts/main.py"
-os.execv(sys.executable, [sys.executable, "-B", str(script), *sys.argv[2:]])
+script = Path(__file__).resolve().parents[1] / "scripts/main.py"
+execute(sys.executable, script, sys.argv[1:])
 """), encoding="utf-8")
     bin_file.chmod(bin_file.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
