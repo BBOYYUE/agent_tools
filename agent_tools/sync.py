@@ -5,6 +5,13 @@ from pathlib import Path
 import stat
 
 DEFAULT_CONFIG_PATH = Path.home() / ".config/agent-tools/config.json"
+KNOWN_CLIENT_SKILL_DIRS = (
+    ".dsh/skills",
+    ".claude/skills",
+    ".codex/skills",
+    ".config/agents/skills",
+    ".gemini/config/skills",
+)
 
 
 def resolve_targets(root: Path, home: Path = None, skill_dirs: list[str] = None, bin_dir: str = None, config_path: Path = None):
@@ -75,14 +82,44 @@ def _sync_link(source: Path, dest: Path, owned_roots: tuple[Path, ...], check_on
     return "would_link" if check_only else "linked"
 
 
+def _detect_shadow_skills(home: Path, target_skill_dirs: list[Path], skill_sources: dict[str, Path]) -> list[dict]:
+    """Read-only check for same-named skills in client-private directories that could shadow synced skills."""
+    synced_dirs = {p.resolve(strict=False) for p in target_skill_dirs}
+    warnings = []
+    for rel in KNOWN_CLIENT_SKILL_DIRS:
+        client_dir = home / rel
+        try:
+            if client_dir.resolve(strict=False) in synced_dirs or not client_dir.is_dir():
+                continue
+            for name, src in sorted(skill_sources.items()):
+                candidate = client_dir / name
+                if not (candidate.is_symlink() or candidate.exists()):
+                    continue
+                if candidate.is_symlink():
+                    raw = Path(os.readlink(candidate))
+                    resolved = (raw if raw.is_absolute() else (candidate.parent / raw)).resolve(strict=False)
+                    if resolved == src.resolve(strict=False):
+                        continue
+                warnings.append({
+                    "kind": "shadow_skill",
+                    "name": name,
+                    "shadow_path": str(candidate),
+                    "canonical_source": str(src),
+                })
+        except OSError:
+            continue
+    return warnings
+
+
 def sync_workspace(root: Path, home: Path = None, skill_dirs: list[str] = None, bin_dir: str = None,
                    config_path: Path = None, check_only: bool = False) -> dict:
     root = root.resolve()
+    resolved_home = (home or Path.home()).expanduser()
     skills_root = root / "skills"
     packages_root = root / "packages"
     owned_roots = (skills_root, packages_root)
     target_skill_dirs, target_bin_dir = resolve_targets(
-        root, home=home, skill_dirs=skill_dirs, bin_dir=bin_dir, config_path=config_path,
+        root, home=resolved_home, skill_dirs=skill_dirs, bin_dir=bin_dir, config_path=config_path,
     )
 
     # 1. Explicit 1:1 skill directories: skills/<id>/SKILL.md + packages/<id>/SKILL.md
@@ -138,6 +175,8 @@ def sync_workspace(root: Path, home: Path = None, skill_dirs: list[str] = None, 
         status = _sync_link(bin_path, target_bin_dir / cmd, (packages_root,), check_only)
         bin_results.append({"command": cmd, "source": str(bin_path), "target": str(target_bin_dir / cmd), "status": status})
 
+    warnings = _detect_shadow_skills(resolved_home, target_skill_dirs, skill_sources)
+
     return {
         "root": str(root),
         "check_only": check_only,
@@ -146,4 +185,5 @@ def sync_workspace(root: Path, home: Path = None, skill_dirs: list[str] = None, 
         "skills": skill_results,
         "binaries": bin_results,
         "removed_stale_links": removed,
+        "warnings": warnings,
     }

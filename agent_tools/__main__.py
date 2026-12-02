@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from .bootstrap import bootstrap_workspace
-from .contract import discover_assets, validate_workspace
+from .contract import discover_assets, run_package_tests, validate_workspace
 from .scaffold import scaffold_package, scaffold_skill
 from .sync import DEFAULT_CONFIG_PATH, resolve_targets, save_user_config, sync_workspace
 
@@ -19,8 +19,12 @@ def main(argv=None, *, prog="python3 -m agent_tools"):
 
     sub.add_parser("bootstrap", help="在当前工作区创建、同步并自检 Agent Tools 工具包")
 
-    val = sub.add_parser("validate", help="按框架契约校验 skills/、packages/、knowledge/")
-    val.add_argument("--skip-cli-help", action="store_true", help="跳过 CLI --help 子进程自检")
+    val = sub.add_parser("validate", help="按框架契约校验 skills/、packages/、knowledge/（支持指定单个或多个目标）")
+    val.add_argument("targets", nargs="*", help="可选：仅校验指定的资产 ID 或相对路径（如 my-skill、packages/my-tool）")
+    val.add_argument("--skip-cli-help", action="store_true", help="跳过 CLI 及子命令 --help 软链自检")
+
+    tst = sub.add_parser("test", help="运行独立工具包自带的单测套件（packages/<id>/tests 或 toolpack.json test 声明）")
+    tst.add_argument("targets", nargs="*", help="可选：仅运行指定工具包 ID 的测试")
 
     sync = sub.add_parser("sync", help="自动发现并同步软链（默认仅 ~/.agents/skills 与 ~/.local/bin）")
     sync.add_argument("--check", action="store_true", help="只检查不修改磁盘")
@@ -56,7 +60,11 @@ def main(argv=None, *, prog="python3 -m agent_tools"):
             print(json.dumps(bootstrap_workspace(root), ensure_ascii=False, indent=2))
             return 0
         if args.command == "validate":
-            res = validate_workspace(root, run_cli_help=not args.skip_cli_help)
+            res = validate_workspace(root, run_cli_help=not args.skip_cli_help, targets=args.targets or None)
+            print(json.dumps(res, ensure_ascii=False, indent=2))
+            return 0 if res["ok"] else 1
+        if args.command == "test":
+            res = run_package_tests(root, targets=args.targets or None)
             print(json.dumps(res, ensure_ascii=False, indent=2))
             return 0 if res["ok"] else 1
         if args.command == "sync":

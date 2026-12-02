@@ -29,9 +29,10 @@ Agent 按[安装指南](docs/INSTALL.md)克隆或复用工作区，准备 Python
 1. **框架与资产分目录维护**：
    - 框架代码集中在 `agent_tools/`、`docs/`、`tests/`。
    - 资产存放在 `skills/`、`packages/`、`knowledge/`。Git 分支由使用者自行管理。
-2. **显式唯一契约，零隐式生成**：
+2. **契约优先，编写方式与语言不设限**：
    - 纯规范放 `skills/<id>/SKILL.md`；
-   - 独立工具放 `packages/<id>/`（固定由 `toolpack.json` + `SKILL.md` + `bin/<command>` 三件套组成），不在缓存中暗中拼装影子文件。详见 [契约规范](docs/CONTRACT.md)。
+   - 独立工具放 `packages/<id>/`（固定由 `toolpack.json` + `SKILL.md` + `bin/<command>` 三件套组成，不限实现语言），不在缓存中暗中拼装影子文件；
+   - Agent 既可直接按 [契约规范](docs/CONTRACT.md) 创建和迁移任意结构的资产，也可按需使用 `init-*` 可选脚手架起步，统一由 `validate` + `sync` 验收分发。
 3. **自动发现 + 按需加载参数**：
    - `sync` 将 `skills/<id>` 与 `packages/<id>` 统一软链至共识目录 `~/.agents/skills/`，将 CLI 软链至 `~/.local/bin/`；
    - 支持技能发现的客户端可先读取 `SKILL.md` 的摘要（L0），命中场景时再读正文（L1）。调用 CLI 前运行 `<command> --help` 获取参数（L2）。
@@ -45,19 +46,23 @@ Agent 按[安装指南](docs/INSTALL.md)克隆或复用工作区，准备 Python
 # 首次安装，在工作区根目录执行
 sh agent_tools/install.sh
 
-# 1. 校验所有 skills / packages / knowledge 是否符合契约（含软链 --help 实测）
+# 1. 校验所有或指定资产是否符合契约（含断链、[[WikiLinks]] 与主/子命令软链 --help 实测）
 agent-tools validate
+agent-tools validate my-tool
 
-# 2. 同步软链（默认目标：~/.agents/skills 与 ~/.local/bin；加 --check 仅预览）
+# 2. 运行独立工具包自带的单测套件（packages/<id>/tests 或 toolpack.json test 声明）
+agent-tools test
+
+# 3. 同步软链并检查同名阴影告警（默认目标：~/.agents/skills 与 ~/.local/bin；加 --check 仅预览）
 agent-tools sync
 
-# 3. 查看当前资产清单与软链目标目录
+# 4. 查看当前资产清单与软链目标目录
 agent-tools list
 
-# 4. 可选：自定义技能软链目标目录（保存在 ~/.config/agent-tools/config.json）
+# 5. 可选：自定义技能软链目标目录（保存在 ~/.config/agent-tools/config.json）
 agent-tools config --skill-dirs "~/.agents/skills,~/.claude/skills"
 
-# 5. 脚手架：创建新 Skill 或新 Package 骨架
+# 6. 可选脚手架：快速生成 Skill 或 Python Package 起步骨架（也可直接按契约编写）
 agent-tools init-skill my-stack --description "适用场景说明"
 agent-tools init-package my-tool --title "工具名" --description "用途说明"
 ```
