@@ -1,5 +1,6 @@
 """Install and verify the framework through its own package contract."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -127,6 +128,8 @@ def _check_sync(result: dict):
 
 
 def bootstrap_workspace(root: Path) -> dict:
+    if os.name == "nt":
+        raise ValueError("Agent Tools currently supports macOS and Linux only; native Windows is not supported yet.")
     repo = Path(_run(["git", "rev-parse", "--show-toplevel"], root).strip()).resolve()
     if repo != root:
         raise ValueError(f"Bootstrap requires the repository root: {repo}")

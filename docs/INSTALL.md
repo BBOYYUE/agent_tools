@@ -2,6 +2,8 @@
 
 本指南供接到「帮我安装 Agent Tools」的 Coding Agent 执行。完成克隆、环境准备、注册和功能自检后，把实际结果告诉用户。
 
+> **平台限制（安装前先检查）**：当前仅支持 **macOS 和 Linux**，**暂不支持原生 Windows**（包括 PowerShell、`cmd.exe` 和 Git Bash）。若检测到当前运行环境为原生 Windows，请**停止克隆与安装**，直接告知用户当前暂不支持原生 Windows（若在 WSL Linux 环境中运行则可继续）。
+
 ## 1. 准备工作区
 
 使用 macOS 或 Linux 上可运行的 Git 和 POSIX shell。没有 Python 或版本低于 3.10 时，安装程序会使用 uv 准备 Python 3.12。首次下载 uv 需要 curl 和网络访问。

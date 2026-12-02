@@ -1,6 +1,13 @@
 #!/bin/sh
 set -eu
 
+case "$(uname -s 2>/dev/null || true)" in
+    MINGW*|MSYS*|CYGWIN*|Windows_NT)
+        printf '%s\n' 'Agent Tools currently supports macOS and Linux only; native Windows is not supported yet.' >&2
+        exit 1
+        ;;
+esac
+
 cd "$(git rev-parse --show-toplevel)"
 if python3 -B -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null; then
     exec python3 -B -m agent_tools bootstrap

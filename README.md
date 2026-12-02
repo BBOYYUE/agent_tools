@@ -4,7 +4,7 @@
 
 ## 一句话交给 Agent 使用 / 维护
 
-把下面这句话交给你的 Coding Agent。
+把下面这句话交给你的 Coding Agent（**当前仅支持 macOS / Linux，暂不支持原生 Windows**）：
 
 > 帮我安装 Agent Tools：<https://raw.githubusercontent.com/BBOYYUE/agent_tools/main/docs/INSTALL.md>
 

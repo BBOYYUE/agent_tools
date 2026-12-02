@@ -6,9 +6,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from agent_tools.__main__ import main, scaffold_package, scaffold_skill
-from agent_tools.bootstrap import LEGACY_SKILL, PREVIOUS_SKILL, SKILL, TOOLS
+from agent_tools.bootstrap import LEGACY_SKILL, PREVIOUS_SKILL, SKILL, TOOLS, bootstrap_workspace
 from agent_tools.contract import parse_frontmatter, run_package_tests, validate_workspace
 from agent_tools.sync import save_user_config, sync_workspace
 
@@ -360,6 +361,20 @@ class FrameworkContractTests(unittest.TestCase):
             self.assertFalse(failed_tests["ok"])
             self.assertEqual(failed_tests["results"][0]["status"], "failed")
             self.assertIn("boom", failed_tests["results"][0]["output_tail"])
+
+    def test_windows_install_and_bootstrap_fail_fast_with_clear_message(self):
+        with patch("agent_tools.bootstrap.os.name", "nt"):
+            with self.assertRaisesRegex(ValueError, "native Windows is not supported yet"):
+                bootstrap_workspace(ROOT)
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_bin = Path(tmp)
+            uname = fake_bin / "uname"
+            uname.write_text("#!/bin/sh\nprintf 'MINGW64_NT-10.0\\n'\n", encoding="utf-8")
+            uname.chmod(0o755)
+            env = {**os.environ, "PATH": f"{fake_bin}{os.pathsep}{os.environ['PATH']}"}
+            proc = subprocess.run(["sh", str(ROOT / "agent_tools/install.sh")], env=env, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 1)
+            self.assertIn("native Windows is not supported yet", proc.stderr)
 
     def test_cli_list_and_validate_exit_zero(self):
         self.assertEqual(main(["--root", str(ROOT), "list"]), 0)
