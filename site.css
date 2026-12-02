@@ -128,6 +128,7 @@ pre code > span.success { color: #8fc9a8; }
 .on-dark:hover { border-color: #a4ac9d; }
 .copy-status { min-height: 0; margin-top: 8px; color: #a8d5b8; font-size: 12px; }
 .copy-status:empty { display: none; }
+.platform-note { margin-top: 12px; color: #e8c98a; font-size: 12px; }
 
 .compatibility { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 26px; padding-block: 28px; border-bottom: 1px solid var(--line); }
 .compatibility h2 { margin: 0; font: 700 12px var(--font-mono); letter-spacing: 0; }
