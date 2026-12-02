@@ -134,6 +134,12 @@ pre code > span.success { color: #8fc9a8; }
 .compatibility p { color: var(--muted); font-size: 12px; }
 .compatibility p span { padding-inline: 5px; color: var(--line-dark); }
 .compatibility .text-link { font-size: 12px; white-space: nowrap; }
+.support { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 40px; padding-block: 36px; border-bottom: 1px solid var(--line); }
+.support h2 { margin-top: 9px; font-size: clamp(24px, 2.6vw, 32px); letter-spacing: -.035em; }
+.support-actions { display: grid; justify-items: start; gap: 12px; }
+.support-actions p { color: var(--muted); font-size: 12px; }
+.support-actions p a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line-dark); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.support-actions p a:hover { color: var(--accent); }
 .footer { min-height: 96px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 30px; }
 .footer p { color: var(--muted); font-size: 12px; text-align: center; }
 .footer > a:last-child { color: var(--muted); font-size: 12px; }
@@ -171,6 +177,7 @@ pre code > span.success { color: #8fc9a8; }
   .compatibility p, .compatibility .text-link { grid-column: auto; grid-row: auto; }
   .compatibility p { line-height: 2; }
   .compatibility .text-link { margin-top: 5px; }
+  .support { grid-template-columns: 1fr; gap: 24px; padding-block: 32px; }
   .footer { grid-template-columns: 1fr auto; min-height: 86px; }
   .footer p { display: none; }
 }
